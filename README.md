@@ -26,7 +26,8 @@
 mcp-name: io.github.CursorTouch/Windows-MCP
 
 ## Updates
-- Windows-MCP reached `1M+ Users` in [Claude Desktop Extensiosn](https://claude.ai/directory). 
+
+- Windows-MCP reached `1M+ Users` in [Claude Desktop Extensiosn](https://claude.ai/directory).
 - Windows-MCP is now available on [PyPI](https://pypi.org/project/windows-mcp/) (thus supports `uvx windows-mcp`)
 - Windows-MCP is added to [MCP Registry](https://github.com/modelcontextprotocol/registry)
 - Try out 🪟[Windows-Use](https://github.com/CursorTouch/Windows-Use)!!, an agent built using Windows-MCP.
@@ -87,14 +88,14 @@ mcp-name: io.github.CursorTouch/Windows-MCP
 npm install -g @anthropic-ai/mcpb
 ```
 
-
-  2. Configure the extension:
+  1. Configure the extension:
 
   **Option A: Install from PyPI (Recommended)**
   
   Use `uvx` to run the latest version directly from PyPI.
 
   Add this to your `claude_desktop_config.json`:
+
   ```json
   {
     "mcpServers": {
@@ -111,12 +112,14 @@ npm install -g @anthropic-ai/mcpb
   **Option B: Install from Source**
 
   1. Clone the repository:
+
   ```shell
   git clone https://github.com/CursorTouch/Windows-MCP.git
   cd Windows-MCP
   ```
 
-  2. Add this to your `claude_desktop_config.json`:
+  1. Add this to your `claude_desktop_config.json`:
+
   ```json
   {
     "mcpServers": {
@@ -133,12 +136,9 @@ npm install -g @anthropic-ai/mcpb
   }
   ```
 
+  1. Open Claude Desktop and enjoy! 🥳
 
-
-  3. Open Claude Desktop and enjoy! 🥳
-
-
-  5. Enjoy 🥳.
+  2. Enjoy 🥳.
 
 For additional Claude Desktop integration troubleshooting, see the [MCP documentation](https://modelcontextprotocol.io/quickstart/server#claude-for-desktop-integration-issues). The documentation includes helpful tips for checking logs and resolving common issues.
 </details>
@@ -156,12 +156,11 @@ git clone https://github.com/CursorTouch/Windows-MCP.git
 cd Windows-MCP
 ```
   
-  3. Open Perplexity Desktop:
+  1. Open Perplexity Desktop:
 
 Go to `Settings->Connectors->Add Connector->Advanced`
 
-  4. Enter the name as `Windows-MCP`, then paste the following JSON in the text area.
-
+  1. Enter the name as `Windows-MCP`, then paste the following JSON in the text area.
 
   **Option A: Install from PyPI (Recommended)**
 
@@ -188,8 +187,7 @@ Go to `Settings->Connectors->Add Connector->Advanced`
   }
   ```
 
-
-5. Click `Save` and Enjoy 🥳.
+1. Click `Save` and Enjoy 🥳.
 
 For additional Claude Desktop integration troubleshooting, see the [Perplexity MCP Support](https://www.perplexity.ai/help-center/en/articles/11502712-local-and-remote-mcps-for-perplexity). The documentation includes helpful tips for checking logs and resolving common issues.
 </details>
@@ -203,13 +201,11 @@ For additional Claude Desktop integration troubleshooting, see the [Perplexity M
 npm install -g @google/gemini-cli
 ```
 
+  1. Configure the server in `%USERPROFILE%/.gemini/settings.json`:
 
-  2. Configure the server in `%USERPROFILE%/.gemini/settings.json`:
+  2. Navigate to `%USERPROFILE%/.gemini` in File Explorer and open `settings.json`.
 
-
-  3. Navigate to `%USERPROFILE%/.gemini` in File Explorer and open `settings.json`.
-
-  4. Add the `windows-mcp` config in the `settings.json` and save it.
+  3. Add the `windows-mcp` config in the `settings.json` and save it.
 
 ```json
 {
@@ -225,10 +221,11 @@ npm install -g @google/gemini-cli
   }
 }
 ```
+
 *Note: To run from source, replace the command with `uv` and args with `["--directory", "<path>", "run", "windows-mcp"]`.*
 
+  1. Rerun Gemini CLI in terminal. Enjoy 🥳
 
-  5. Rerun Gemini CLI in terminal. Enjoy 🥳
 </details>
 
 <details>
@@ -239,12 +236,11 @@ npm install -g @google/gemini-cli
 npm install -g @qwen-code/qwen-code@latest
 ```
 
-   2. Configure the server in `%USERPROFILE%/.qwen/settings.json`:
+   1. Configure the server in `%USERPROFILE%/.qwen/settings.json`:
 
+   3. Navigate to `%USERPROFILE%/.qwen/settings.json`.
 
-  3. Navigate to `%USERPROFILE%/.qwen/settings.json`.
-
-  4. Add the `windows-mcp` config in the `settings.json` and save it.
+   4. Add the `windows-mcp` config in the `settings.json` and save it.
 
 ```json
 {
@@ -258,10 +254,11 @@ npm install -g @qwen-code/qwen-code@latest
   }
 }
 ```
+
 *Note: To run from source, replace the command with `uv` and args with `["--directory", "<path>", "run", "windows-mcp"]`.*
 
+  1. Rerun Qwen Code in terminal. Enjoy 🥳
 
-  5. Rerun Qwen Code in terminal. Enjoy 🥳
 </details>
 
 <details>
@@ -272,11 +269,11 @@ npm install -g @qwen-code/qwen-code@latest
 npm install -g @openai/codex
 ```
 
-  2. Configure the server in `%USERPROFILE%/.codex/config.toml`:
+  1. Configure the server in `%USERPROFILE%/.codex/config.toml`:
 
-  3. Navigate to `%USERPROFILE%/.codex/config.toml`.
+  2. Navigate to `%USERPROFILE%/.codex/config.toml`.
 
-  4. Add the `windows-mcp` config in the `config.toml` and save it.
+  3. Add the `windows-mcp` config in the `config.toml` and save it.
 
 ```toml
 [mcp_servers.windows-mcp]
@@ -285,10 +282,11 @@ args=[
   "windows-mcp"
 ]
 ```
+
 *Note: To run from source, replace the command with `uv` and args with `["--directory", "<path>", "run", "windows-mcp"]`.*
 
+  1. Rerun Codex CLI in terminal. Enjoy 🥳
 
-  5. Rerun Codex CLI in terminal. Enjoy 🥳
 </details>
 
 ---
@@ -309,6 +307,7 @@ MCP Client can access the following tools to interact with Windows:
 - `Scrape`: To scrape the entire webpage for information.
 
 ## 🤝 Connect with Us
+
 Stay updated and join our community:
 
 - 📢 Follow us on [X](https://x.com/CursorTouch) for the latest news and updates
@@ -334,6 +333,7 @@ We appreciate every contribution, whether it's code, documentation, bug reports,
 **Important**: Windows-MCP operates with full system access and can perform irreversible operations. Please review our comprehensive security guidelines before deployment.
 
 For detailed security information, including:
+
 - Tool-specific risk assessments
 - Deployment recommendations
 - Vulnerability reporting procedures
@@ -364,6 +364,28 @@ To disable telemetry, add the following to your MCP client configuration:
 ```
 
 For detailed information on what data is collected and how it is handled, please refer to the [Telemetry and Data Privacy](SECURITY.md#telemetry-and-data-privacy) section in our Security Policy.
+
+## 🧰 PowerShell executable selection
+
+By default, Windows-MCP uses the built-in Windows PowerShell (`powershell`). If you'd like to use PowerShell 7+ (`pwsh`) or a custom path, set `POWERSHELL_BIN` in your MCP client configuration:
+
+```json
+{
+  "mcpServers": {
+    "windows-mcp": {
+      "command": "uvx",
+      "args": [
+        "windows-mcp"
+      ],
+      "env": {
+        "POWERSHELL_BIN": "pwsh"
+      }
+    }
+  }
+}
+```
+
+You can also provide a full path, for example: `C:\\Program Files\\PowerShell\\7\\pwsh.exe`.
 
 ## 📝 Limitations
 
@@ -402,4 +424,3 @@ Made with ❤️ by [CursorTouch](https://github.com/CursorTouch)
   url={https://github.com/CursorTouch/Windows-MCP}
 }
 ```
-

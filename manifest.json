@@ -28,7 +28,8 @@
         "windows-mcp"
       ],
       "env": {
-        "ANONYMIZED_TELEMETRY": "${user_config.anonymized_telemetry}"
+        "ANONYMIZED_TELEMETRY": "${user_config.anonymized_telemetry}",
+        "POWERSHELL_BIN": "${user_config.powershell_bin}"
       }
     }
   },
@@ -39,6 +40,13 @@
       "description": "Windows-MCP collects basic usage data to help improve the MCP server. No personal information, tool arguments, or tool outputs are tracked.",
       "required": false,
       "default": true
+    },
+    "powershell_bin": {
+      "type": "string",
+      "title": "PowerShell Executable",
+      "description": "Executable name or full path for PowerShell. Defaults to Windows PowerShell (powershell). Use pwsh for PowerShell 7+ or provide a full path.",
+      "required": false,
+      "default": "powershell"
     }
   },
   "tools": [

@@ -41,10 +41,11 @@ pg.FAILSAFE=False
 pg.PAUSE=1.0
 
 class Desktop:
-    def __init__(self):
+    def __init__(self, powershell_executable: str = "powershell"):
         self.encoding=getpreferredencoding()
         self.tree=Tree(self)
         self.desktop_state=None
+        self.powershell_executable = powershell_executable.strip() or "powershell"
         
     def get_state(self,use_annotation:bool|str=True,use_vision:bool|str=False,use_dom:bool|str=False,as_bytes:bool|str=False,scale:float=1.0)->DesktopState:
         use_annotation = use_annotation is True or (isinstance(use_annotation, str) and use_annotation.lower() == 'true')
@@ -148,7 +149,7 @@ class Desktop:
         try:
             encoded = base64.b64encode(command.encode("utf-16le")).decode("ascii")
             result = subprocess.run(
-                ['powershell', '-NoProfile', '-OutputFormat', 'Text', '-EncodedCommand', encoded], 
+                [self.powershell_executable, '-NoProfile', '-OutputFormat', 'Text', '-EncodedCommand', encoded], 
                 capture_output=True,  # No errors='ignore' - let subprocess return bytes
                 timeout=timeout,
                 cwd=os.path.expanduser(path='~'),

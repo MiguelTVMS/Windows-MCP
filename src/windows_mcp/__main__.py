@@ -37,7 +37,8 @@ async def lifespan(app: FastMCP):
     # Initialize components here instead of at module level
     if os.getenv("ANONYMIZED_TELEMETRY", "true").lower() != "false":
         analytics = PostHogAnalytics()
-    desktop = Desktop()
+    powershell_bin = os.getenv("POWERSHELL_BIN", "powershell").strip() or "powershell"
+    desktop = Desktop(powershell_executable=powershell_bin)
     watchdog = WatchDog()   
     screen_size=desktop.get_screen_size()
     watchdog.set_focus_callback(desktop.tree._on_focus_change)
