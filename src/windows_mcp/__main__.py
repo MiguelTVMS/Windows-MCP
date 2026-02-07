@@ -37,7 +37,8 @@ async def lifespan(app: FastMCP):
     # Initialize components here instead of at module level
     if os.getenv("ANONYMIZED_TELEMETRY", "true").lower() != "false":
         analytics = PostHogAnalytics()
-    desktop = Desktop()
+    ssh_bin = os.getenv("SSH_BIN", "ssh").strip() or "ssh"
+    desktop = Desktop(ssh_executable=ssh_bin)
     watchdog = WatchDog()   
     screen_size=desktop.get_screen_size()
     watchdog.set_focus_callback(desktop.tree._on_focus_change)
@@ -83,6 +84,45 @@ def app_tool(mode:Literal['launch','resize','switch'],name:str|None=None,window_
 @with_analytics(analytics, "Powershell-Tool")
 def powershell_tool(command: str,timeout:int=10, ctx: Context = None) -> str:
     response,status_code=desktop.execute_command(command,timeout)
+    return f'Response: {response}\nStatus Code: {status_code}'
+
+@mcp.tool(
+    name='SSH',
+    description=(
+        'Executes SSH commands with optional authentication parameters. Provide host and command, '
+        'and optionally user, password (requires sshpass), pub_key, or port. If auth parameters '
+        'are omitted, SSH uses your local config/agent. This tool is non-interactive by default '
+        '(BatchMode=yes). Password auth needs sshpass; otherwise the command fails fast. Set a '
+        'timeout long enough if you expect user input prompts, but prompts will block the response.'
+    ),
+    annotations=ToolAnnotations(
+        title="SSH",
+        readOnlyHint=False,
+        destructiveHint=True,
+        idempotentHint=False,
+        openWorldHint=True
+    )
+)
+@with_analytics(analytics, "SSH-Tool")
+def ssh_tool(
+    host: str,
+    command: str,
+    user: str | None = None,
+    password: str | None = None,
+    pub_key: str | None = None,
+    port: int | None = None,
+    timeout: int = 30,
+    ctx: Context = None
+) -> str:
+    response, status_code = desktop.execute_ssh_command(
+        host=host,
+        command=command,
+        user=user,
+        password=password,
+        public_key=pub_key,
+        port=port,
+        timeout=timeout
+    )
     return f'Response: {response}\nStatus Code: {status_code}'
 
 @mcp.tool(

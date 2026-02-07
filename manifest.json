@@ -28,7 +28,8 @@
         "windows-mcp"
       ],
       "env": {
-        "ANONYMIZED_TELEMETRY": "${user_config.anonymized_telemetry}"
+        "ANONYMIZED_TELEMETRY": "${user_config.anonymized_telemetry}",
+        "SSH_BIN": "${user_config.ssh_bin}"
       }
     }
   },
@@ -39,6 +40,13 @@
       "description": "Windows-MCP collects basic usage data to help improve the MCP server. No personal information, tool arguments, or tool outputs are tracked.",
       "required": false,
       "default": true
+    },
+    "ssh_bin": {
+      "type": "string",
+      "title": "SSH Executable",
+      "description": "Executable name or full path for SSH. Defaults to ssh on PATH. Use a full path for Windows OpenSSH if needed.",
+      "required": false,
+      "default": "ssh"
     }
   },
   "tools": [
@@ -49,6 +57,10 @@
     {
       "name": "Shell",
       "description": "A comprehensive system tool for executing any PowerShell commands. Use it to navigate the file system, manage files and processes, and execute system-level operations. Capable of accessing web content, interacting with network resources, and performing complex administrative tasks."
+    },
+    {
+      "name": "SSH",
+      "description": "Executes SSH commands with optional authentication parameters (user, password, pub_key, port). If omitted, uses local SSH config/agent. Non-interactive by default (BatchMode=yes). Password auth requires sshpass; otherwise the command fails fast. Use a sufficient timeout if you expect interactive prompts, but prompts will block the response."
     },
     {
       "name": "Snapshot",

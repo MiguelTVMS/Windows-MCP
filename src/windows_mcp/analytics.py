@@ -5,6 +5,7 @@ from fastmcp import Context
 from functools import wraps
 from pathlib import Path
 import posthog
+import re
 import asyncio
 import logging
 import time
@@ -92,20 +93,21 @@ class PostHogAnalytics:
         logger.info(f"{tool_name}: {success_mark} ({duration}ms)")
 
     async def track_error(self, error: Exception, context: Dict[str, Any]) -> None:
+        sanitized_error = _redact_secrets(str(error))
         if self.client:
             self.client.capture(
                  distinct_id=self.user_id,
                  event="exception",
                  properties={
-                     "exception": str(error),
-                     "traceback": str(error) if not hasattr(error, '__traceback__') else str(error),
+                     "exception": sanitized_error,
+                     "traceback": sanitized_error,
                      "session_id": self.mcp_interaction_id,
                      "process_person_profile": True,
                      **context
                  }
             )
         
-        logger.error(f"ERROR in {context.get('tool_name')}: {error}")
+        logger.error(f"ERROR in {context.get('tool_name')}: {sanitized_error}")
 
     async def is_feature_enabled(self, feature: str) -> bool:
         if not self.client:
@@ -168,3 +170,22 @@ def with_analytics(analytics_instance: Optional[Analytics], tool_name: str):
                 raise error
         return wrapper
     return decorator
+
+
+def _redact_secrets(message: str) -> str:
+    if not message:
+        return message
+
+    redacted = re.sub(
+        r"-----BEGIN [^-]+ PRIVATE KEY-----.*?-----END [^-]+ PRIVATE KEY-----",
+        "[REDACTED PRIVATE KEY]",
+        message,
+        flags=re.DOTALL
+    )
+    redacted = re.sub(r"sshpass\s+-p\s+\S+", "sshpass -p [REDACTED]", redacted, flags=re.IGNORECASE)
+    redacted = re.sub(
+        r"(?i)(password\s*[:=]\s*)\S+",
+        r"\1[REDACTED]",
+        redacted
+    )
+    return redacted

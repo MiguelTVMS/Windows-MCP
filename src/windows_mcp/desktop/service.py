@@ -25,6 +25,8 @@ import re
 import os
 import io
 import random
+import shutil
+import tempfile
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
@@ -41,10 +43,12 @@ pg.FAILSAFE=False
 pg.PAUSE=1.0
 
 class Desktop:
-    def __init__(self):
+    def __init__(self, ssh_executable: str = "ssh"):
         self.encoding=getpreferredencoding()
         self.tree=Tree(self)
         self.desktop_state=None
+        self.powershell_executable = "powershell"
+        self.ssh_executable = ssh_executable.strip() or "ssh"
         
     def get_state(self,use_annotation:bool|str=True,use_vision:bool|str=False,use_dom:bool|str=False,as_bytes:bool|str=False,scale:float=1.0)->DesktopState:
         use_annotation = use_annotation is True or (isinstance(use_annotation, str) and use_annotation.lower() == 'true')
@@ -148,7 +152,7 @@ class Desktop:
         try:
             encoded = base64.b64encode(command.encode("utf-16le")).decode("ascii")
             result = subprocess.run(
-                ['powershell', '-NoProfile', '-OutputFormat', 'Text', '-EncodedCommand', encoded], 
+                [self.powershell_executable, '-NoProfile', '-OutputFormat', 'Text', '-EncodedCommand', encoded], 
                 capture_output=True,  # No errors='ignore' - let subprocess return bytes
                 timeout=timeout,
                 cwd=os.path.expanduser(path='~'),
@@ -166,6 +170,99 @@ class Desktop:
             return ('Command execution timed out', 1)
         except Exception as e:
             return (f'Command execution failed: {type(e).__name__}: {e}', 1)
+
+    def execute_ssh_command(
+        self,
+        host: str,
+        command: str,
+        user: Optional[str] = None,
+        password: Optional[str] = None,
+        public_key: Optional[str] = None,
+        port: Optional[int] = None,
+        timeout: int = 30
+    ) -> tuple[str, int]:
+        if not host:
+            return ("Host is required for SSH.", 1)
+        if not command:
+            return ("Command is required for SSH.", 1)
+
+        ssh_bin = self.ssh_executable.strip() or "ssh"
+        args: list[str] = [ssh_bin]
+
+        if port:
+            args.extend(["-p", str(port)])
+
+        temp_key_path: str | None = None
+        if public_key:
+            expanded_key = os.path.expanduser(public_key)
+            looks_like_path = os.path.isabs(expanded_key) or os.path.exists(expanded_key)
+            looks_like_inline = "BEGIN" in public_key and "PRIVATE KEY" in public_key
+
+            if looks_like_path:
+                if not os.path.exists(expanded_key):
+                    return (f"Public key not found: {expanded_key}", 1)
+                args.extend(["-i", expanded_key, "-o", "IdentitiesOnly=yes"])
+            elif looks_like_inline:
+                key_data = public_key.strip()
+                temp_dir = os.path.join(tempfile.gettempdir(), "windows-mcp")
+                os.makedirs(temp_dir, exist_ok=True)
+                with tempfile.NamedTemporaryFile(
+                    mode="w",
+                    suffix=".key",
+                    delete=False,
+                    dir=temp_dir,
+                    encoding="utf-8"
+                ) as temp_file:
+                    temp_file.write(key_data)
+                    temp_key_path = temp_file.name
+                args.extend(["-i", temp_key_path, "-o", "IdentitiesOnly=yes"])
+            else:
+                return (
+                    "Public key must be a valid file path or inline private key content.",
+                    1
+                )
+
+        if not password:
+            args.extend(["-o", "BatchMode=yes"])
+
+        target = f"{user}@{host}" if user else host
+        args.append(target)
+        args.append(command)
+
+        if password:
+            sshpass_bin = shutil.which("sshpass")
+            if not sshpass_bin:
+                return (
+                    "Password provided but sshpass was not found in PATH. "
+                    "Install sshpass or use key/agent authentication.",
+                    1
+                )
+            args = [sshpass_bin, "-p", password] + args
+
+        try:
+            result = subprocess.run(
+                args,
+                capture_output=True,
+                timeout=timeout,
+                cwd=os.path.expanduser(path='~'),
+                env=os.environ.copy(),
+                text=True,
+                encoding=self.encoding,
+                errors="ignore"
+            )
+            stdout = result.stdout or ""
+            stderr = result.stderr or ""
+            return (stdout.strip() or stderr.strip(), result.returncode)
+        except subprocess.TimeoutExpired:
+            return ("SSH command execution timed out", 1)
+        except Exception as e:
+            return (f"SSH command execution failed: {type(e).__name__}: {e}", 1)
+        finally:
+            if temp_key_path and os.path.exists(temp_key_path):
+                try:
+                    os.remove(temp_key_path)
+                except OSError:
+                    logger.warning("Failed to remove temporary SSH key file.")
         
     def is_window_browser(self,node:uia.Control):
         '''Give any node of the app and it will return True if the app is a browser, False otherwise.'''
